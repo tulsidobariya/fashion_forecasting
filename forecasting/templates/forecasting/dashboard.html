@@ -1,0 +1,207 @@
+{% extends 'forecasting/base.html' %}
+{% load static %}
+
+{% block title %}FashionSales AI - Fashion Demand Forecasting System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- Hero Banner Section -->
+    <div class="p-5 mb-4 rounded-4 text-white shadow-lg position-relative overflow-hidden"
+        style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #311042 100%);">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-3">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Deep Learning Sales Forecasting
+                </span>
+                <h1 class="display-5 fw-bold mb-3">Predict Fashion Demand with Neural Precision</h1>
+                <p class="lead text-light text-opacity-75 mb-4">
+                    Forecasting monthly sales quantities for sarees, kurtas, and festive wear using trained Keras
+                    weights (<code>fashionsales.h5</code>). Incorporating design attributes, regional seasonality,
+                    cultural festivals, and weather dynamics.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'forecasting:sku_forecast' %}"
+                        class="btn btn-gradient btn-lg px-4 py-2 rounded-pill fw-semibold shadow">
+                        <i class="fa-solid fa-calculator me-2"></i> Forecast Garment SKU
+                    </a>
+                    <a href="{% url 'forecasting:add_design' %}"
+                        class="btn btn-warning btn-lg px-4 py-2 rounded-pill fw-semibold shadow">
+                        <i class="fa-solid fa-folder-plus me-2"></i> Add Design & Excel
+                    </a>
+                    <a href="{% url 'forecasting:catalog_forecast' %}"
+                        class="btn btn-outline-light btn-lg px-4 py-2 rounded-pill fw-semibold">
+                        <i class="fa-solid fa-layer-group me-2"></i> Batch All SKUs
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Metric Cards Grid -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card card-custom p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-semibold">CATALOG GARMENTS</div>
+                        <h2 class="fw-bold mb-0 mt-1">{{ total_skus }}</h2>
+                        <small class="text-success"><i class="fa-solid fa-check"></i> Saree, Kurta & Baby</small>
+                    </div>
+                    <div class="stat-card-icon bg-primary bg-opacity-10 text-primary">
+                        <i class="fa-solid fa-shirt"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card card-custom p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-semibold">TOTAL RUNS LOGGED</div>
+                        <h2 class="fw-bold mb-0 mt-1">{{ total_predictions }}</h2>
+                        <small class="text-muted">In SQLite DB</small>
+                    </div>
+                    <div class="stat-card-icon bg-info bg-opacity-10 text-info">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card card-custom p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-semibold">AVG MONTHLY FORECAST</div>
+                        <h2 class="fw-bold mb-0 mt-1">{{ avg_forecast|default:"480" }}</h2>
+                        <small class="text-muted">Units per garment</small>
+                    </div>
+                    <div class="stat-card-icon bg-success bg-opacity-10 text-success">
+                        <i class="fa-solid fa-arrow-trend-up"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card card-custom p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-semibold">MODEL STATUS</div>
+                        <div class="fw-bold fs-5 mt-1 text-success">
+                            <span class="pulse-dot"></span> fashionsales.h5
+                        </div>
+                        <small class="text-muted">Dense 64 &bull; 32 &bull; 1</small>
+                    </div>
+                    <div class="stat-card-icon bg-warning bg-opacity-10 text-warning">
+                        <i class="fa-solid fa-microchip"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Catalog Garments Section -->
+    <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Featured Garments in Catalog</h4>
+            <a href="{% url 'forecasting:catalog_forecast' %}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                View All 20 SKUs <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="row g-3">
+            {% for sku in featured_skus %}
+            <div class="col-md-3 col-sm-6">
+                <div class="card card-custom h-100 overflow-hidden">
+                    <img src="{% static 'images/' %}{{ sku.final_image }}"
+                        onerror="this.src='https://placehold.co/400x300?text={{ sku.name|urlencode }}'"
+                        alt="{{ sku.name }}" class="garment-img-thumbnail">
+                    <div class="card-body p-3 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold">{{ sku.sku
+                                    }}</span>
+                                <span class="badge bg-secondary bg-opacity-10 text-secondary">{{ sku.design_type
+                                    }}</span>
+                            </div>
+                            <h6 class="fw-bold mb-1 text-truncate" title="{{ sku.name }}">{{ sku.name }}</h6>
+                            <p class="text-muted small mb-2">{{ sku.fabric }} &bull; {{ sku.pattern }} &bull; {{
+                                sku.color }}</p>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                            <span class="fw-bold text-dark fs-6">₹{{ sku.price }}</span>
+                            <a href="{% url 'forecasting:sku_forecast' %}?sku={{ sku.sku }}"
+                                class="btn btn-sm btn-gradient px-3 rounded-pill">Forecast</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Recent Forecast History Table -->
+    <div class="card card-custom p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h5 class="fw-bold mb-1">Recent Forecasting Runs</h5>
+                <p class="text-muted small mb-0">Saved predictions with environmental and festival features.</p>
+            </div>
+            <a href="{% url 'forecasting:sku_forecast' %}" class="btn btn-sm btn-primary rounded-pill px-3">
+                <i class="fa-solid fa-plus me-1"></i> New Forecast
+            </a>
+        </div>
+        {% if recent_records %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-muted small">
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Garment / SKU</th>
+                        <th>Location</th>
+                        <th>Season / Festival</th>
+                        <th>Price</th>
+                        <th>Last Month</th>
+                        <th>Forecast</th>
+                        <th>Est. Revenue</th>
+                        <th>Demand Level</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in recent_records %}
+                    <tr>
+                        <td class="small text-muted">{{ rec.created_at|date:"M d, H:i" }}</td>
+                        <td>
+                            <div class="fw-semibold">{{ rec.product_name|default:rec.sku_code }}</div>
+                            <small class="text-muted">{{ rec.fabric }} &bull; {{ rec.color }}</small>
+                        </td>
+                        <td><span class="badge bg-light text-dark border">{{ rec.location }}</span></td>
+                        <td>
+                            <div>{{ rec.season }}</div>
+                            <small class="text-muted">{{ rec.festival_name }}</small>
+                        </td>
+                        <td>₹{{ rec.price_inr|floatformat:0 }}</td>
+                        <td class="text-muted">{{ rec.last_month_qun|floatformat:0 }}</td>
+                        <td><strong class="text-primary fs-6">{{ rec.forecasted_units }}</strong> units</td>
+                        <td class="text-success fw-bold">₹{{ rec.estimated_revenue|floatformat:0 }}</td>
+                        <td>
+                            <span class="badge demand-{{ rec.demand_level|lower }}">{{ rec.demand_level }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="fa-solid fa-chart-simple fs-1 mb-3 text-secondary opacity-50"></i>
+            <h6>No forecast runs recorded yet</h6>
+            <p class="small mb-3">Generate your first sales prediction using the model!</p>
+            <a href="{% url 'forecasting:sku_forecast' %}" class="btn btn-sm btn-gradient px-4 rounded-pill">
+                Run First Forecast
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,232 @@
+{% extends 'forecasting/base.html' %}
+{% load static %}
+
+{% block title %}Batch Catalog Forecasting - FashionSales AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- Header & Action Bar -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="fa-solid fa-boxes-stacked text-primary me-2"></i>Batch Catalog
+                Forecasting</h2>
+            <p class="text-muted mb-0">Project simultaneous sales demand for all {{total_units}} catalog SKUs under
+                common
+                environmental conditions.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'forecasting:export_catalog_csv' %}?location={{ condition.location }}&festival={{ condition.festival_name }}&season={{ condition.season }}"
+                class="btn btn-outline-success rounded-pill px-3 shadow-sm">
+                <i class="fa-solid fa-file-csv me-1"></i> Export CSV
+            </a>
+            <button class="btn btn-gradient rounded-pill px-3 shadow-sm" type="button" data-bs-toggle="collapse"
+                data-bs-target="#conditionCollapse">
+                <i class="fa-solid fa-filter me-1"></i> Adjust Conditions
+            </button>
+        </div>
+    </div>
+
+    <!-- Collapsible Condition Filter Form -->
+    <div class="collapse mb-4" id="conditionCollapse">
+        <div class="card card-custom p-4 bg-light border">
+            <h6 class="fw-bold mb-3"><i class="fa-solid fa-sliders text-indigo me-2"></i>Global Simulation Conditions
+            </h6>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">{{ form.location.label }}</label>
+                        {{ form.location }}
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">{{ form.festival_name.label }}</label>
+                        {{ form.festival_name }}
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">{{ form.season.label }}</label>
+                        {{ form.season }}
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">{{ form.avg_temp_c.label }}</label>
+                        {{ form.avg_temp_c }}
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-gradient w-100 rounded-pill fw-semibold">
+                            Recompute
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Active Condition Badge Strip -->
+    <div
+        class="alert alert-secondary py-2 px-3 mb-4 rounded-3 d-flex flex-wrap align-items-center justify-content-between small">
+        <div class="d-flex align-items-center gap-3">
+            <span class="fw-bold text-dark"><i class="fa-solid fa-globe me-1"></i> Active Simulation:</span>
+            <span>Market: <strong class="text-primary">{{ condition.location }}</strong></span>
+            <span>Festival: <strong class="text-primary">{{ condition.festival_name }}</strong></span>
+            <span>Season: <strong class="text-primary">{{ condition.season }}</strong> ({{ condition.avg_temp_c
+                }}°C)</span>
+        </div>
+        <span class="text-muted">Simulating {{total_units}} Active SKUs</span>
+    </div>
+
+    <!-- Summary KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card card-custom p-3">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <small class="text-muted text-uppercase fw-semibold">Total Projected Units</small>
+                        <h2 class="fw-bold text-dark mt-1 mb-0">{{ total_units }}</h2>
+                        <small class="text-muted">Aggregated Demand</small>
+                    </div>
+                    <div class="stat-card-icon bg-primary bg-opacity-10 text-primary">
+                        <i class="fa-solid fa-cubes"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-custom p-3">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <small class="text-muted text-uppercase fw-semibold">Total Estimated Revenue</small>
+                        <h2 class="fw-bold text-success mt-1 mb-0">₹{{ total_revenue|floatformat:0 }}</h2>
+                        <small class="text-muted">Gross Sales Projection</small>
+                    </div>
+                    <div class="stat-card-icon bg-success bg-opacity-10 text-success">
+                        <i class="fa-solid fa-indian-rupee-sign"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-custom p-3">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <small class="text-muted text-uppercase fw-semibold">Top Performing SKU</small>
+                        <h5 class="fw-bold text-indigo mt-1 mb-0 text-truncate" style="max-width: 200px;">
+                            {{ top_sku.sku }} - {{ top_sku.name }}
+                        </h5>
+                        <small class="text-primary fw-bold">{{ top_sku.forecasted_units }} units (₹{{
+                            top_sku.estimated_revenue_inr|floatformat:0 }})</small>
+                    </div>
+                    <div class="stat-card-icon bg-warning bg-opacity-10 text-warning">
+                        <i class="fa-solid fa-crown"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Filter Tabs -->
+    <div class="d-flex gap-2 mb-3">
+        <a href="?category=All"
+            class="btn btn-sm rounded-pill px-3 {% if category_filter == 'All' or not category_filter %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+            All {{total_units}}
+        </a>
+        <a href="?category=Saree"
+            class="btn btn-sm rounded-pill px-3 {% if category_filter == 'Saree' %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+            Sarees {{saree_units}}
+        </a>
+        <a href="?category=Kurta"
+            class="btn btn-sm rounded-pill px-3 {% if category_filter == 'Kurta' %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+            Kurtas {{kurta_units}}
+        </a>
+        <a href="?category=baby"
+            class="btn btn-sm rounded-pill px-3 {% if category_filter == 'baby' %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+            Kids / Baby (1)
+        </a>
+    </div>
+
+    <!-- Catalog Table -->
+    <div class="card card-custom overflow-hidden mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-muted small">
+                    <tr>
+                        <th style="width: 70px;">Garment</th>
+                        <th>SKU & Name</th>
+                        <th>Category</th>
+                        <th>Fabric & Work</th>
+                        <th>Price</th>
+                        <th>Last Month</th>
+                        <th>Forecasted Units</th>
+                        <th>Est. Revenue</th>
+                        <th>Growth</th>
+                        <th>Demand Badge</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>
+                            <!-- image of item -->
+                            <img src="{% static 'images/' %}{{ item.final_image }}"
+                                onerror="this.src='https://placehold.co/100x100?text={{ item.sku }}'"
+                                alt="{{ item.name }}" class="garment-img-sm shadow-sm">
+                        </td>
+                        <td>
+                            <!-- name -->
+                            <div class="fw-bold">{{ item.name }}</div>
+                            <small class="badge bg-light text-dark border">{{ item.sku }}</small>
+                        </td>
+                        <td>
+                            <!-- category -->
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary">{{ item.design_type }}</span>
+                        </td>
+                        <td>
+                            <!-- fabrics -->
+                            <div class="small fw-semibold">{{ item.fabric }}</div>
+                            <small class="text-muted">{{ item.pattern }} &bull; {{ item.color }}</small>
+                        </td>
+                        <!-- price -->
+                        <td class="fw-semibold">₹{{ item.price }}</td>
+                        <!-- last month unit -->
+                        <td class="text-muted">{{ item.last_month_qun }}</td>
+                        <td>
+                            <!--forecasted unit  -->
+                            <span class="fs-6 fw-bold text-primary">{{ item.forecasted_units }}</span>
+                            <small class="text-muted d-block">units</small>
+                        </td>
+                        <!-- revenue  -->
+                        <td class="fw-bold text-success">
+                            ₹{{ item.estimated_revenue_inr|floatformat:0 }}
+                        </td>
+                        <!-- growth -->
+                        <td>
+                            {% if item.growth_pct >= 0 %}
+                            <span class="text-success small fw-semibold">
+                                <i class="fa-solid fa-arrow-up"></i> +{{ item.growth_pct }}%
+                            </span>
+                            {% else %}
+                            <span class="text-danger small fw-semibold">
+                                <i class="fa-solid fa-arrow-down"></i> {{ item.growth_pct }}%
+                            </span>
+                            {% endif %}
+                        </td>
+                        <!-- level  -->
+                        <td>
+                            <span class="badge bg-{{ item.badge_class }} rounded-pill px-2 py-1">
+                                {{ item.demand_level }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'forecasting:sku_forecast' %}?sku={{ item.sku }}"
+                                class="btn btn-sm btn-outline-primary rounded-pill">
+                                Details
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

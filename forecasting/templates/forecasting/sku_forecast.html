@@ -1,0 +1,300 @@
+{% extends 'forecasting/base.html' %}
+{% load static %}
+
+{% block title %}SKU Sales Forecaster - FashionSales AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- Header Breadcrumb -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="fa-solid fa-shirt text-primary me-2"></i>SKU Demand Forecaster</h2>
+            <p class="text-muted mb-0">Select an existing catalog garment or enter historical sales to project next month demand.</p>
+        </div>
+        <a href="{% url 'forecasting:custom_forecast' %}" class="btn btn-outline-secondary rounded-pill btn-sm px-3">
+            <i class="fa-solid fa-sliders me-1"></i> Custom Attributes
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Input Form Column -->
+        <div class="col-lg-6">
+            <div class="card card-custom p-4">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-sliders text-indigo me-2"></i>Garment & Condition Parameters</h5>
+
+                <form method="POST" id="forecastForm">
+                    {% csrf_token %}
+
+                    <!-- SKU Selection -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">{{ form.sku.label }}</label>
+                        {{ form.sku }}
+                    </div>
+
+                    <!-- Live Dynamic Garment Card Preview -->
+                    <div class="card border bg-light p-3 mb-3 rounded-3" id="skuPreviewCard">
+                        <div class="d-flex align-items-center gap-3">
+                            <img id="previewImg" src="{% static 'images/1767861041_e1.jpeg' %}" 
+                                 onerror="this.src='https://placehold.co/100x100?text=Garment'"
+                                 alt="Garment Preview" class="rounded-3 shadow-sm" style="width: 75px; height: 75px; object-fit: cover;">
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h6 class="fw-bold mb-0" id="previewTitle">Royal Banarasi Silk Saree</h6>
+                                    <span class="badge bg-primary text-white" id="previewPrice">₹4,999</span>
+                                </div>
+                                <div class="small text-muted mt-1" id="previewSpecs">
+                                    Fabric: <strong id="specFabric">Silk</strong> &bull; 
+                                    Pattern: <strong id="specPattern">Zari</strong> &bull; 
+                                    Color: <strong id="specColor">Red</strong>
+                                </div>
+                                <div class="small text-muted mt-1">
+                                    Historical Monthly Avg: <span class="fw-semibold text-dark" id="previewAvg">61 units</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Last Month Quantity -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">{{ form.last_month_qun.label }}</label>
+                        <div class="input-group">
+                            {{ form.last_month_qun }}
+                            <span class="input-group-text">Units</span>
+                        </div>
+                        <small class="text-muted">Previous month quantity sold for this item.</small>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <h6 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-cloud-sun text-warning me-1"></i> Regional & Seasonal External Conditions</h6>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">{{ form.location.label }}</label>
+                            {{ form.location }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">{{ form.season.label }}</label>
+                            {{ form.season }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">{{ form.festival_name.label }}</label>
+                        {{ form.festival_name }}
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">{{ form.avg_temp_c.label }}</label>
+                            <div class="input-group">
+                                {{ form.avg_temp_c }}
+                                <span class="input-group-text">°C</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">{{ form.rainfall_mm.label }}</label>
+                            <div class="input-group">
+                                {{ form.rainfall_mm }}
+                                <span class="input-group-text">mm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-gradient w-100 py-3 rounded-pill fw-bold fs-5 shadow">
+                        <i class="fa-solid fa-wand-magic-sparkles me-2"></i> Generate Demand Forecast
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Result / Output Column -->
+        <div class="col-lg-6">
+            {% if prediction_result %}
+            <div class="card card-custom p-4 border-2 border-primary border-opacity-25 shadow-lg">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-2 rounded-pill">
+                        <i class="fa-solid fa-circle-check"></i> Forecast Complete
+                    </span>
+                    <small class="text-muted">Target SKU: <strong>{{ selected_sku_info.sku }}</strong></small>
+                </div>
+
+                <div class="p-4 rounded-4 text-center my-2" 
+                     style="background: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%); border: 1px solid #bbf7d0;">
+                    <small class="text-muted text-uppercase fw-bold letter-spacing-1">Next Month Projected Demand</small>
+                    <div class="display-3 fw-bold text-dark my-2">{{ prediction_result.forecasted_units }}</div>
+                    <div class="fs-5 text-muted">units</div>
+                    
+                    <div class="d-flex justify-content-center align-items-center gap-2 mt-3">
+                        <span class="badge bg-{{ prediction_result.badge_class }} px-3 py-2 rounded-pill fs-6">
+                            {{ prediction_result.demand_level }} Demand
+                        </span>
+                        {% if prediction_result.growth_pct >= 0 %}
+                        <span class="badge bg-success px-3 py-2 rounded-pill fs-6">
+                            <i class="fa-solid fa-arrow-trend-up"></i> +{{ prediction_result.growth_pct }}%
+                        </span>
+                        {% else %}
+                        <span class="badge bg-danger px-3 py-2 rounded-pill fs-6">
+                            <i class="fa-solid fa-arrow-trend-down"></i> {{ prediction_result.growth_pct }}%
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="row g-2 text-center mt-3">
+                    <div class="col-6">
+                        <div class="p-3 rounded-3 bg-light border">
+                            <small class="text-muted d-block">Estimated Revenue</small>
+                            <span class="fs-4 fw-bold text-success">₹{{ prediction_result.estimated_revenue_inr|floatformat:0 }}</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded-3 bg-light border">
+                            <small class="text-muted d-block">Prior Month Sales</small>
+                            <span class="fs-4 fw-bold text-dark">{{ prediction_result.last_month_qun }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Inventory Recommendation -->
+                <div class="alert alert-info border-0 rounded-3 mt-4 mb-3 d-flex align-items-start gap-3 p-3">
+                    <i class="fa-solid fa-lightbulb fs-4 text-info mt-1"></i>
+                    <div>
+                        <strong class="d-block mb-1">AI Inventory Recommendation:</strong>
+                        <p class="mb-0 small text-dark">{{ prediction_result.recommendation }}</p>
+                    </div>
+                </div>
+
+                <!-- Deep Learning Feature Breakdown Accordion -->
+                <div class="accordion accordion-flush mt-2" id="featureAccordion">
+                    <div class="accordion-item border rounded-3">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-semibold text-secondary small py-2" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFeatures">
+                                <i class="fa-solid fa-code me-2"></i> Inspect 15 Encoded Neural Features
+                            </button>
+                        </h2>
+                        <div id="collapseFeatures" class="accordion-collapse collapse" data-bs-parent="#featureAccordion">
+                            <div class="accordion-body p-2 small">
+                                <table class="table table-sm table-striped mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Feature</th>
+                                            <th>Input Value</th>
+                                            <th>Encoded Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for feat, val in prediction_result.encoded_features.items %}
+                                        <tr>
+                                            <td class="text-muted">{{ feat }}</td>
+                                            <td>
+                                                {% if val.0 %}
+                                                    {{ val.0 }}
+                                                {% else %}
+                                                    {{ val }}
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <code>
+                                                    {% if val.1 %}
+                                                        {{ val.1 }}
+                                                    {% else %}
+                                                        {{ val }}
+                                                    {% endif %}
+                                                </code>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            {% else %}
+            <!-- Default Placeholder Info Card -->
+            <div class="card card-custom p-5 text-center h-100 d-flex flex-column justify-content-center align-items-center">
+                <div class="stat-card-icon bg-indigo bg-opacity-10 text-indigo mb-3" style="width: 70px; height: 70px; font-size: 2rem; color: #6366f1;">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Demand Forecast Output</h5>
+                <p class="text-muted small mb-4" style="max-width: 360px;">
+                    Select an item, configure the external conditions, and click <strong>Generate Demand Forecast</strong> to run the neural network.
+                </p>
+                <div class="p-3 bg-light rounded-3 text-start small w-100 border">
+                    <div class="fw-bold text-dark mb-2"><i class="fa-solid fa-circle-info text-primary me-1"></i> Key Forecasting Drivers:</div>
+                    <ul class="mb-0 text-muted ps-3">
+                        <li><strong>Fabric & Pattern:</strong> Silk & Brocade spike heavily during Wedding Season.</li>
+                        <li><strong>Weather & Season:</strong> Light Cotton kurtas peak in Summer and post-monsoon.</li>
+                        <li><strong>Festival Strength:</strong> Multiplies shopping volume in Surat and Mumbai.</li>
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<!-- Catalog JSON for dynamic client-side form updates -->
+<script id="catalogData" type="application/json">
+    {{ catalog_json|safe }}
+</script>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const catalog = JSON.parse(document.getElementById("catalogData").textContent);
+        const skuSelect = document.getElementById("skuSelect");
+        const lastMonthInput = document.getElementById("lastMonthQunInput");
+        
+        const previewImg = document.getElementById("previewImg");
+        const previewTitle = document.getElementById("previewTitle");
+        const previewPrice = document.getElementById("previewPrice");
+        const specFabric = document.getElementById("specFabric");
+        const specPattern = document.getElementById("specPattern");
+        const specColor = document.getElementById("specColor");
+        const previewAvg = document.getElementById("previewAvg");
+
+        function updatePreview() {
+            const sku = skuSelect.value;
+            const item = catalog[sku];
+            if (!item) return;
+
+            previewTitle.textContent = item.name;
+            previewPrice.textContent = "₹" + item.price;
+            specFabric.textContent = item.fabric;
+            specPattern.textContent = item.pattern;
+            specColor.textContent = item.color;
+            previewAvg.textContent = item.avg_monthly_sales + " units";
+
+            if (item.final_image) {
+                previewImg.src = "/static/images/" + item.final_image;
+            }
+
+            // Only auto-fill last month input if it's empty
+            if (!lastMonthInput.value || lastMonthInput.dataset.autoFilled === "true") {
+                lastMonthInput.value = item.last_month_sales;
+                lastMonthInput.dataset.autoFilled = "true";
+            }
+        }
+
+        skuSelect.addEventListener("change", function() {
+            lastMonthInput.dataset.autoFilled = "true";
+            updatePreview();
+        });
+
+        lastMonthInput.addEventListener("input", function() {
+            lastMonthInput.dataset.autoFilled = "false";
+        });
+
+        // Initialize preview on first load
+        updatePreview();
+    });
+</script>
+{% endblock %}

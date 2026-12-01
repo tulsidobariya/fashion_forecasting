@@ -1,0 +1,177 @@
+{% extends 'forecasting/base.html' %}
+{% load static %}
+
+{% block title %}Demand Analytics - FashionSales AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="fa-solid fa-chart-line text-primary me-2"></i>Fashion Demand Analytics</h2>
+            <p class="text-muted mb-0">Visual analysis of demand distribution across garment categories, fabrics, and regional markets.</p>
+        </div>
+        <a href="{% url 'forecasting:catalog_forecast' %}" class="btn btn-outline-primary rounded-pill btn-sm px-3">
+            <i class="fa-solid fa-boxes-stacked me-1"></i> Catalog Forecast
+        </a>
+    </div>
+
+    <!-- Summary KPI Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card card-custom p-3">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <small class="text-muted text-uppercase fw-semibold">Total Projected Catalog Units</small>
+                        <h2 class="fw-bold text-dark mb-0 mt-1">{{ total_units }}</h2>
+                        <small class="text-success"><i class="fa-solid fa-circle-check"></i> Based on 20 SKU Portfolio</small>
+                    </div>
+                    <div class="stat-card-icon bg-indigo bg-opacity-10 text-indigo" style="color: #6366f1;">
+                        <i class="fa-solid fa-chart-simple"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card card-custom p-3">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <small class="text-muted text-uppercase fw-semibold">Estimated Gross Sales Volume</small>
+                        <h2 class="fw-bold text-success mb-0 mt-1">₹{{ total_revenue|floatformat:0 }}</h2>
+                        <small class="text-muted">Simulated Under Winter Wedding Season</small>
+                    </div>
+                    <div class="stat-card-icon bg-success bg-opacity-10 text-success">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 1: Category & Regional -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <div class="card card-custom p-4 h-100">
+                <h5 class="fw-bold mb-1">Demand by Garment Category</h5>
+                <p class="text-muted small mb-3">Unit volume share between Sarees, Kurtas, and Kids.</p>
+                <div style="height: 280px; position: relative;">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card card-custom p-4 h-100">
+                <h5 class="fw-bold mb-1">Regional Demand Comparison</h5>
+                <p class="text-muted small mb-3">Projected total sales across 5 key Indian commercial hubs.</p>
+                <div style="height: 280px; position: relative;">
+                    <canvas id="regionalChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 2: Fabric Material Popularity -->
+    <div class="card card-custom p-4 mb-4">
+        <h5 class="fw-bold mb-1">Fabric Material Demand Breakdown</h5>
+        <p class="text-muted small mb-3">Predicted demand units for each textile material.</p>
+        <div style="height: 320px; position: relative;">
+            <canvas id="fabricChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<!-- Data Elements for Chart.js -->
+<script id="catLabels" type="application/json">{{ category_labels_json|safe }}</script>
+<script id="catValues" type="application/json">{{ category_values_json|safe }}</script>
+<script id="regLabels" type="application/json">{{ regional_labels_json|safe }}</script>
+<script id="regValues" type="application/json">{{ regional_values_json|safe }}</script>
+<script id="fabLabels" type="application/json">{{ fabric_labels_json|safe }}</script>
+<script id="fabValues" type="application/json">{{ fabric_values_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const catLabels = JSON.parse(document.getElementById("catLabels").textContent);
+        const catValues = JSON.parse(document.getElementById("catValues").textContent);
+        const regLabels = JSON.parse(document.getElementById("regLabels").textContent);
+        const regValues = JSON.parse(document.getElementById("regValues").textContent);
+        const fabLabels = JSON.parse(document.getElementById("fabLabels").textContent);
+        const fabValues = JSON.parse(document.getElementById("fabValues").textContent);
+
+        // Category Donut Chart
+        new Chart(document.getElementById("categoryChart"), {
+            type: "doughnut",
+            data: {
+                labels: catLabels,
+                datasets: [{
+                    data: catValues,
+                    backgroundColor: ["#6366f1", "#ec4899", "#f59e0b"],
+                    borderWidth: 2,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: "bottom" }
+                }
+            }
+        });
+
+        // Regional Bar Chart
+        new Chart(document.getElementById("regionalChart"), {
+            type: "bar",
+            data: {
+                labels: regLabels,
+                datasets: [{
+                    label: "Projected Units",
+                    data: regValues,
+                    backgroundColor: "rgba(99, 102, 241, 0.8)",
+                    borderColor: "#6366f1",
+                    borderRadius: 8,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: false }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        // Fabric Horizontal Bar Chart
+        new Chart(document.getElementById("fabricChart"), {
+            type: "bar",
+            data: {
+                labels: fabLabels,
+                datasets: [{
+                    label: "Projected Units",
+                    data: fabValues,
+                    backgroundColor: [
+                        "#3b82f6", "#10b981", "#8b5cf6", "#ec4899", "#f59e0b",
+                        "#14b8a6", "#64748b", "#f97316", "#06b6d4", "#a855f7", "#84cc16"
+                    ],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}
