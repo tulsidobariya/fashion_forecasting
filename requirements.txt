@@ -1,16 +1,9 @@
-# Web framework
-Django>=4.2,<6.0
-
-# Deep learning model (fashionsales.h5)
-tensorflow>=2.15
-keras>=2.15
-numpy>=1.26
-
-# Excel read/write (design.xlsx, dataset, designs_catalog.xlsx)
-openpyxl>=3.1
-
-# Image upload handling (needed for ImageField / image uploads)
-Pillow>=10.0
-
-# Only if you switch from SQLite to MySQL (Workbench)
-# mysqlclient>=2.2
+Django>=5.2.8,<5.3
+scikit-learn
+joblib
+numpy
+pandas
+gunicorn>=21.2
+whitenoise>=6.6
+dj-database-url
+psycopg[binary]
