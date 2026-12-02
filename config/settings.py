@@ -91,7 +91,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': dj_database_url.config(
         # 'ENGINE': 'django.db.backends.sqlite3',
-        default=f"sqlit:///{/"db.sqlite3"}",
+        default=f"sqlit:///{postgresql://postgres.sywbnfspzsmjtwreqvro:fashion_forecasting0928@aws-0-ap-northeast-1.pooler.supabase.com:5432/postgres/"db.sqlite3"}",
         conn_max_age=600,
         # 'NAME': BASE_DIR / 'db.sqlite3',
     )
