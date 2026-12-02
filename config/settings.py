@@ -27,7 +27,7 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['*']
 
-# import os
+import os
 
 # ALLOWED_HOSTS = ["*"]  # or ["your-app.onrender.com"]
 # CSRF_TRUSTED_ORIGINS = ["https://your-app.onrender.com"]
