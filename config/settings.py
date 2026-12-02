@@ -23,11 +23,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-2az1@m7h$5p=@dtktuyq5ibw#xo+30ss-n!8!6a#8i!^-x*exc'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DEBUG","FALSE")=="TRUE"
 
 ALLOWED_HOSTS = ['*']
 
 import os
+import dj_database_url
+CSRF_TRUSTED_ORIGINS = ["https://*.onrender.com"]
 
 # ALLOWED_HOSTS = ["*"]  # or ["your-app.onrender.com"]
 # CSRF_TRUSTED_ORIGINS = ["https://your-app.onrender.com"]
@@ -87,10 +89,12 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': dj_database_url.config(
+        # 'ENGINE': 'django.db.backends.sqlite3',
+        default=f"sqlit:///{/"db.sqlite3"}",
+        conn_max_age=600,
+        # 'NAME': BASE_DIR / 'db.sqlite3',
+    )
 }
 
 
