@@ -167,7 +167,7 @@
                     <tr>
                         <td>
                             <!-- image of item -->
-                            <img src="{% static 'images/' %}{{ item.final_image }}"
+                            <img src="{{ item.final_image }}"
                                 onerror="this.src='https://placehold.co/100x100?text={{ item.sku }}'"
                                 alt="{{ item.name }}" class="garment-img-sm shadow-sm">
                         </td>
