@@ -67,7 +67,7 @@ PATTERNS = {
     "Zari": 11,
 }
 
-LOCATIONSstate= {
+LOCATIONS= {
     "Andhra Pradesh":1,
     "Arunachal Pradesh":2,
     "Assam":3,
