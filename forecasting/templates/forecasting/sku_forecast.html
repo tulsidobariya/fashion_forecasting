@@ -10,7 +10,8 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2 class="fw-bold mb-1"><i class="fa-solid fa-shirt text-primary me-2"></i>SKU Demand Forecaster</h2>
-            <p class="text-muted mb-0">Select an existing catalog garment or enter historical sales to project next month demand.</p>
+            <p class="text-muted mb-0">Select an existing catalog garment or enter historical sales to project next
+                month demand.</p>
         </div>
         <a href="{% url 'forecasting:custom_forecast' %}" class="btn btn-outline-secondary rounded-pill btn-sm px-3">
             <i class="fa-solid fa-sliders me-1"></i> Custom Attributes
@@ -21,7 +22,8 @@
         <!-- Input Form Column -->
         <div class="col-lg-6">
             <div class="card card-custom p-4">
-                <h5 class="fw-bold mb-3"><i class="fa-solid fa-sliders text-indigo me-2"></i>Garment & Condition Parameters</h5>
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-sliders text-indigo me-2"></i>Garment & Condition
+                    Parameters</h5>
 
                 <form method="POST" id="forecastForm">
                     {% csrf_token %}
@@ -35,21 +37,22 @@
                     <!-- Live Dynamic Garment Card Preview -->
                     <div class="card border bg-light p-3 mb-3 rounded-3" id="skuPreviewCard">
                         <div class="d-flex align-items-center gap-3">
-                            <img id="previewImg" src="{% static 'images/1767861041_e1.jpeg' %}" 
-                                 onerror="this.src='https://placehold.co/100x100?text=Garment'"
-                                 alt="Garment Preview" class="rounded-3 shadow-sm" style="width: 75px; height: 75px; object-fit: cover;">
+                            <img id="previewImg" src="{% static 'images/1767861041_e1.jpeg' %}"
+                                onerror="this.src='https://placehold.co/100x100?text=Garment'" alt="Garment Preview"
+                                class="rounded-3 shadow-sm" style="width: 75px; height: 75px; object-fit: cover;">
                             <div class="flex-grow-1">
                                 <div class="d-flex justify-content-between align-items-center">
                                     <h6 class="fw-bold mb-0" id="previewTitle">Royal Banarasi Silk Saree</h6>
                                     <span class="badge bg-primary text-white" id="previewPrice">₹4,999</span>
                                 </div>
                                 <div class="small text-muted mt-1" id="previewSpecs">
-                                    Fabric: <strong id="specFabric">Silk</strong> &bull; 
-                                    Pattern: <strong id="specPattern">Zari</strong> &bull; 
+                                    Fabric: <strong id="specFabric">Silk</strong> &bull;
+                                    Pattern: <strong id="specPattern">Zari</strong> &bull;
                                     Color: <strong id="specColor">Red</strong>
                                 </div>
                                 <div class="small text-muted mt-1">
-                                    Historical Monthly Avg: <span class="fw-semibold text-dark" id="previewAvg">61 units</span>
+                                    Historical Monthly Avg: <span class="fw-semibold text-dark" id="previewAvg">61
+                                        units</span>
                                 </div>
                             </div>
                         </div>
@@ -67,12 +70,17 @@
 
                     <hr class="my-3">
 
-                    <h6 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-cloud-sun text-warning me-1"></i> Regional & Seasonal External Conditions</h6>
+                    <h6 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-cloud-sun text-warning me-1"></i>
+                        Regional & Seasonal External Conditions</h6>
 
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label class="form-label fw-semibold small">{{ form.location.label }}</label>
                             {{ form.location }}
+                        </div>
+                        <!-- city name enter -->
+                        <div class="input-group-text">
+                            <input text="text" placeholder="enter your city name">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold small">{{ form.season.label }}</label>
@@ -120,12 +128,13 @@
                     <small class="text-muted">Target SKU: <strong>{{ selected_sku_info.sku }}</strong></small>
                 </div>
 
-                <div class="p-4 rounded-4 text-center my-2" 
-                     style="background: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%); border: 1px solid #bbf7d0;">
-                    <small class="text-muted text-uppercase fw-bold letter-spacing-1">Next Month Projected Demand</small>
+                <div class="p-4 rounded-4 text-center my-2"
+                    style="background: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%); border: 1px solid #bbf7d0;">
+                    <small class="text-muted text-uppercase fw-bold letter-spacing-1">Next Month Projected
+                        Demand</small>
                     <div class="display-3 fw-bold text-dark my-2">{{ prediction_result.forecasted_units }}</div>
                     <div class="fs-5 text-muted">units</div>
-                    
+
                     <div class="d-flex justify-content-center align-items-center gap-2 mt-3">
                         <span class="badge bg-{{ prediction_result.badge_class }} px-3 py-2 rounded-pill fs-6">
                             {{ prediction_result.demand_level }} Demand
@@ -146,7 +155,8 @@
                     <div class="col-6">
                         <div class="p-3 rounded-3 bg-light border">
                             <small class="text-muted d-block">Estimated Revenue</small>
-                            <span class="fs-4 fw-bold text-success">₹{{ prediction_result.estimated_revenue_inr|floatformat:0 }}</span>
+                            <span class="fs-4 fw-bold text-success">₹{{
+                                prediction_result.estimated_revenue_inr|floatformat:0 }}</span>
                         </div>
                     </div>
                     <div class="col-6">
@@ -170,11 +180,13 @@
                 <div class="accordion accordion-flush mt-2" id="featureAccordion">
                     <div class="accordion-item border rounded-3">
                         <h2 class="accordion-header">
-                            <button class="accordion-button collapsed fw-semibold text-secondary small py-2" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFeatures">
+                            <button class="accordion-button collapsed fw-semibold text-secondary small py-2"
+                                type="button" data-bs-toggle="collapse" data-bs-target="#collapseFeatures">
                                 <i class="fa-solid fa-code me-2"></i> Inspect 15 Encoded Neural Features
                             </button>
                         </h2>
-                        <div id="collapseFeatures" class="accordion-collapse collapse" data-bs-parent="#featureAccordion">
+                        <div id="collapseFeatures" class="accordion-collapse collapse"
+                            data-bs-parent="#featureAccordion">
                             <div class="accordion-body p-2 small">
                                 <table class="table table-sm table-striped mb-0">
                                     <thead>
@@ -190,9 +202,9 @@
                                             <td class="text-muted">{{ feat }}</td>
                                             <td>
                                                 {% if val.0 %}
-                                                    {{ val.0 }}
+                                                {{ val.0 }}
                                                 {% else %}
-                                                    {{ val }}
+                                                {{ val }}
                                                 {% endif %}
                                             </td>
                                             <td>
@@ -216,16 +228,20 @@
             </div>
             {% else %}
             <!-- Default Placeholder Info Card -->
-            <div class="card card-custom p-5 text-center h-100 d-flex flex-column justify-content-center align-items-center">
-                <div class="stat-card-icon bg-indigo bg-opacity-10 text-indigo mb-3" style="width: 70px; height: 70px; font-size: 2rem; color: #6366f1;">
+            <div
+                class="card card-custom p-5 text-center h-100 d-flex flex-column justify-content-center align-items-center">
+                <div class="stat-card-icon bg-indigo bg-opacity-10 text-indigo mb-3"
+                    style="width: 70px; height: 70px; font-size: 2rem; color: #6366f1;">
                     <i class="fa-solid fa-chart-line"></i>
                 </div>
                 <h5 class="fw-bold mb-2">Demand Forecast Output</h5>
                 <p class="text-muted small mb-4" style="max-width: 360px;">
-                    Select an item, configure the external conditions, and click <strong>Generate Demand Forecast</strong> to run the neural network.
+                    Select an item, configure the external conditions, and click <strong>Generate Demand
+                        Forecast</strong> to run the neural network.
                 </p>
                 <div class="p-3 bg-light rounded-3 text-start small w-100 border">
-                    <div class="fw-bold text-dark mb-2"><i class="fa-solid fa-circle-info text-primary me-1"></i> Key Forecasting Drivers:</div>
+                    <div class="fw-bold text-dark mb-2"><i class="fa-solid fa-circle-info text-primary me-1"></i> Key
+                        Forecasting Drivers:</div>
                     <ul class="mb-0 text-muted ps-3">
                         <li><strong>Fabric & Pattern:</strong> Silk & Brocade spike heavily during Wedding Season.</li>
                         <li><strong>Weather & Season:</strong> Light Cotton kurtas peak in Summer and post-monsoon.</li>
@@ -248,11 +264,11 @@
 
 {% block extra_js %}
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
+    document.addEventListener("DOMContentLoaded", function () {
         const catalog = JSON.parse(document.getElementById("catalogData").textContent);
         const skuSelect = document.getElementById("skuSelect");
         const lastMonthInput = document.getElementById("lastMonthQunInput");
-        
+
         const previewImg = document.getElementById("previewImg");
         const previewTitle = document.getElementById("previewTitle");
         const previewPrice = document.getElementById("previewPrice");
@@ -284,12 +300,12 @@
             }
         }
 
-        skuSelect.addEventListener("change", function() {
+        skuSelect.addEventListener("change", function () {
             lastMonthInput.dataset.autoFilled = "true";
             updatePreview();
         });
 
-        lastMonthInput.addEventListener("input", function() {
+        lastMonthInput.addEventListener("input", function () {
             lastMonthInput.dataset.autoFilled = "false";
         });
 
