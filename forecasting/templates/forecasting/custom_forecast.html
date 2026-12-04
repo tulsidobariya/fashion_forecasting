@@ -8,8 +8,10 @@
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h2 class="fw-bold mb-1"><i class="fa-solid fa-sliders text-indigo me-2"></i>Custom Garment Attribute Forecaster</h2>
-            <p class="text-muted mb-0">Forecast sales for new fashion designs, custom fabrics, or seasonal collections before manufacturing.</p>
+            <h2 class="fw-bold mb-1"><i class="fa-solid fa-sliders text-indigo me-2"></i>Custom Garment Attribute
+                Forecaster</h2>
+            <p class="text-muted mb-0">Forecast sales for new fashion designs, custom fabrics, or seasonal collections
+                before manufacturing.</p>
         </div>
         <a href="{% url 'forecasting:sku_forecast' %}" class="btn btn-outline-primary rounded-pill btn-sm px-3">
             <i class="fa-solid fa-shirt me-1"></i> Existing Catalog SKUs
@@ -20,7 +22,8 @@
         <!-- Input Form -->
         <div class="col-lg-6">
             <div class="card card-custom p-4">
-                <h5 class="fw-bold mb-3"><i class="fa-solid fa-palette text-primary me-2"></i>Garment Specifications</h5>
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-palette text-primary me-2"></i>Garment Specifications
+                </h5>
 
                 <form method="POST">
                     {% csrf_token %}
@@ -63,19 +66,24 @@
                         <div class="col-md-6 d-flex align-items-end">
                             <div class="p-2 rounded-3 bg-light border small text-muted w-100">
                                 <i class="fa-solid fa-wand-magic-sparkles text-primary me-1"></i>
-                                Baseline &amp; Est. Revenue auto-computed from <strong>Design Type, Color, Fabric &amp; Pattern</strong>.
+                                Baseline &amp; Est. Revenue auto-computed from <strong>Design Type, Color, Fabric &amp;
+                                    Pattern</strong>.
                             </div>
                         </div>
                     </div>
 
                     <hr class="my-3">
-                    <h6 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-location-dot text-danger me-1"></i> Regional & Climate Context</h6>
+                    <h6 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-location-dot text-danger me-1"></i>
+                        Regional & Climate Context</h6>
 
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label class="form-label fw-semibold small">{{ form.location.label }}</label>
                             {{ form.location }}
                         </div>
+                        <!-- <div class="input-group">
+                            <span
+                        </div> -->
                         <div class="col-md-6">
                             <label class="form-label fw-semibold small">{{ form.season.label }}</label>
                             {{ form.season }}
@@ -122,9 +130,10 @@
                     <span class="badge bg-info bg-opacity-10 text-info">Custom Style</span>
                 </div>
 
-                <div class="p-4 rounded-4 text-center my-2" 
-                     style="background: linear-gradient(135deg, #fdf2f8 0%, #f3e8ff 100%); border: 1px solid #fbcfe8;">
-                    <small class="text-muted text-uppercase fw-bold letter-spacing-1">Next Month Forecasted Demand</small>
+                <div class="p-4 rounded-4 text-center my-2"
+                    style="background: linear-gradient(135deg, #fdf2f8 0%, #f3e8ff 100%); border: 1px solid #fbcfe8;">
+                    <small class="text-muted text-uppercase fw-bold letter-spacing-1">Next Month Forecasted
+                        Demand</small>
                     <div class="display-3 fw-bold text-dark my-2">{{ prediction_result.forecasted_units }}</div>
                     <div class="fs-5 text-muted">projected units</div>
 
@@ -148,13 +157,15 @@
                     <div class="col-6">
                         <div class="p-3 rounded-3 bg-light border">
                             <small class="text-muted d-block">Expected Revenue</small>
-                            <span class="fs-4 fw-bold text-success">₹{{ prediction_result.estimated_revenue_inr|floatformat:0 }}</span>
+                            <span class="fs-4 fw-bold text-success">₹{{
+                                prediction_result.estimated_revenue_inr|floatformat:0 }}</span>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="p-3 rounded-3 bg-light border">
                             <small class="text-muted d-block">
-                                {% if prediction_result.baseline_estimated %}Attribute Baseline (Est.){% else %}Baseline (Last Month){% endif %}
+                                {% if prediction_result.baseline_estimated %}Attribute Baseline (Est.){% else %}Baseline
+                                (Last Month){% endif %}
                             </small>
                             <span class="fs-4 fw-bold text-dark">{{ prediction_result.last_month_qun }}</span>
                         </div>
@@ -170,19 +181,25 @@
                 </div>
             </div>
             {% else %}
-            <div class="card card-custom p-5 text-center h-100 d-flex flex-column justify-content-center align-items-center">
-                <div class="stat-card-icon bg-purple bg-opacity-10 text-purple mb-3" style="width: 70px; height: 70px; font-size: 2rem; color: #a855f7;">
+            <div
+                class="card card-custom p-5 text-center h-100 d-flex flex-column justify-content-center align-items-center">
+                <div class="stat-card-icon bg-purple bg-opacity-10 text-purple mb-3"
+                    style="width: 70px; height: 70px; font-size: 2rem; color: #a855f7;">
                     <i class="fa-solid fa-compass-drafting"></i>
                 </div>
                 <h5 class="fw-bold mb-2">New Product Design Simulation</h5>
                 <p class="text-muted small mb-4" style="max-width: 360px;">
-                    Test how changes in fabric, color, price point, or festival timing affect customer sales demand before committing to production.
+                    Test how changes in fabric, color, price point, or festival timing affect customer sales demand
+                    before committing to production.
                 </p>
                 <div class="p-3 bg-light rounded-3 text-start small w-100 border">
-                    <div class="fw-bold text-dark mb-2"><i class="fa-solid fa-lightbulb text-warning me-1"></i> Design Simulation Tips:</div>
+                    <div class="fw-bold text-dark mb-2"><i class="fa-solid fa-lightbulb text-warning me-1"></i> Design
+                        Simulation Tips:</div>
                     <ul class="mb-0 text-muted ps-3">
-                        <li><strong>Price Elasticity:</strong> Premium Banarasi silk tolerates ₹6,000-₹8,000 during weddings.</li>
-                        <li><strong>Fabric Synergy:</strong> Rayon & Cotton kurtas sustain high volume in summer months.</li>
+                        <li><strong>Price Elasticity:</strong> Premium Banarasi silk tolerates ₹6,000-₹8,000 during
+                            weddings.</li>
+                        <li><strong>Fabric Synergy:</strong> Rayon & Cotton kurtas sustain high volume in summer months.
+                        </li>
                     </ul>
                 </div>
             </div>
