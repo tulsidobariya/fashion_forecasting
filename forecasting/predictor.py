@@ -31,6 +31,7 @@ FABRICS = {
     "Rayon": 8,
     "Silk": 9,
     "Silk Blend": 10,
+    "Patola":11
 }
 
 COLORS = {
@@ -66,12 +67,35 @@ PATTERNS = {
     "Zari": 11,
 }
 
-LOCATIONS = {
-    "Ahmedabad": 0,
-    "Delhi": 1,
-    "Jaipur": 2,
-    "Mumbai": 3,
-    "Surat": 4,
+LOCATIONS(state)= {
+    "Andhra Pradesh":1,
+    "Arunachal Pradesh":2,
+    "Assam":3,
+    "Bihar":4,
+    "Chhattisgarh":5,
+    "Goa":6,
+    "Gujarat":7,
+    "Haryana":8,
+    "Himachal Pradesh":9,
+    "Jharkhand":10,
+    "Karnataka":11,
+    "Kerala":12,
+    "Madhya Pradesh":13,
+    "Maharashtra":14,
+    "Manipur":15,
+    "Meghalaya":16,
+    "Mizoram":17,
+    "Nagaland":18,
+    "Odisha":19,
+    "Punjab":20,
+    "Rajasthan":21,
+    "Sikkim":22,
+    "Tamil Nadu":23,
+    "Telangana":24,
+    "Tripura":25,
+    "Uttar Prades":26,
+    "Uttarakhand":27,
+    "West Bengal":28,
 }
 
 FESTIVALS = {
@@ -582,6 +606,7 @@ def estimate_baseline_from_attributes(
             w = score ** 2
             weighted_sum += w * float(it["last_month_sales"])
             total_weight += w
+            
 
     if total_weight > 0:
         sim_avg = weighted_sum / total_weight
