@@ -2,8 +2,6 @@ import os
 import logging
 from pathlib import Path
 import numpy as np
-
-# from urllib.parse import quot
 from django.conf import settings
 from django.templatetags.static import static
 logger = logging.getLogger(__name__)
