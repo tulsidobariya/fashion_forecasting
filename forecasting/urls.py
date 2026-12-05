@@ -22,3 +22,7 @@ urlpatterns = [
     path("api/sku/<str:sku_code>/", views.api_sku_details, name="api_sku_details"),
     path("api/realtime-db/", views.api_realtime_db, name="api_realtime_db"),
 ]
+from django.conf import settings
+from django.urls import re_path
+from django.views.static import serve
+
