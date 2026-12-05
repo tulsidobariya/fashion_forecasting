@@ -3,6 +3,9 @@ import logging
 from pathlib import Path
 import numpy as np
 
+# from urllib.parse import quot
+from django.conf import settings
+from django.templatetags.static import static
 logger = logging.getLogger(__name__)
 
 # Ensure KERAS_HOME points to a writable local directory inside scratch
@@ -108,6 +111,7 @@ FESTIVALS = {
     "Raksha Bandhan": {"idx": 6, "strength": 2, "flag": 1},
     "Wedding Season": {"idx": 7, "strength": 3, "flag": 1},
     "Regular Month / None": {"idx": 8, "strength": 0, "flag": 0},
+
 }
 
 SEASONS = {
@@ -115,6 +119,7 @@ SEASONS = {
     "Post-Monsoon": 1,
     "Summer": 2,
     "Winter": 3,
+    "autom":4,
 }
 
 SKU_CATALOG = [
@@ -436,9 +441,17 @@ def register_new_sku_in_catalog(item_dict):
     SKU_MAP[sku_code] = item_dict
     return item_dict
 
-
+def _image_url(filename):
+    """Return a URL for the garment image: media upload if it exists, else static."""
+    if not filename:
+        return ""
+    media_path = Path(settings.MEDIA_ROOT) / "designs" / filename
+    if media_path.exists():
+        return f"{settings.MEDIA_URL}designs/{quote(filename)}"
+    return static(f"images/{quote(filename)}")
 def _sku_model_to_dict(obj, fallback_idx=0):
     """Convert a SKUItem ORM instance to the standard catalog dictionary format."""
+    image_name = obj.image_filename or "1767861041_e1.jpeg"
     return {
         "sku": obj.sku,
         "name": obj.name,
@@ -448,7 +461,8 @@ def _sku_model_to_dict(obj, fallback_idx=0):
         "pattern": obj.pattern,
         "price": obj.price_inr,
         "image_file": f"images/{obj.sku}.jpg",
-        "final_image": obj.image_filename or "1767861041_e1.jpeg",
+        "final_image": image_name,
+        "image_url": _image_url(image_name),
         "image_index": obj.image_index if obj.image_index is not None else fallback_idx % 20,
         "last_month_sales": obj.last_month_sales or 0,
         "avg_monthly_sales": obj.avg_monthly_sales or 0.0,
@@ -634,7 +648,11 @@ def classify_demand_from_growth(growth_pct: float):
       - 3.5 < growth_pct <= 6.5 -> Average
       - growth_pct > 6.5       -> High
     """
-    if growth_pct < 0:
+    if growth_pct>0:
+        return(
+            "no growth"
+        )
+    elif growth_pct < 0:
         return (
             "Low",
             "warning",
@@ -836,7 +854,9 @@ def predict_catalog_for_condition(location="Surat", festival_name="Wedding Seaso
         combined = dict(item)
         combined.update(res)
         results.append(combined)
-
+        # becaue here write 2 time for that
+        # combined.update(res)
+        # results.append(combined)
 
     results.sort(key=lambda x: x["forecasted_units"], reverse=True)
 
