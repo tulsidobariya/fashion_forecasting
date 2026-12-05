@@ -714,7 +714,8 @@ def add_design_view(request):
             "price_inr": 3499,
         })
 
-    all_designs = SKUItem.objects.all().order_by("-id")
+    all_designs = SKUItem.objects.all().order_by("id")
+
 
     context = {
         "form": form,
