@@ -2,8 +2,7 @@ import os
 import logging
 from pathlib import Path
 import numpy as np
-from django.conf import settings
-from django.templatetags.static import static
+
 logger = logging.getLogger(__name__)
 
 # Ensure KERAS_HOME points to a writable local directory inside scratch
@@ -439,17 +438,9 @@ def register_new_sku_in_catalog(item_dict):
     SKU_MAP[sku_code] = item_dict
     return item_dict
 
-def _image_url(filename):
-    """Return a URL for the garment image: media upload if it exists, else static."""
-    if not filename:
-        return ""
-    media_path = Path(settings.MEDIA_ROOT) / "designs" / filename
-    if media_path.exists():
-        return f"{settings.MEDIA_URL}designs/{quote(filename)}"
-    return static(f"images/{quote(filename)}")
+
 def _sku_model_to_dict(obj, fallback_idx=0):
     """Convert a SKUItem ORM instance to the standard catalog dictionary format."""
-    image_name = obj.image_filename or "1767861041_e1.jpeg"
     return {
         "sku": obj.sku,
         "name": obj.name,
@@ -459,8 +450,7 @@ def _sku_model_to_dict(obj, fallback_idx=0):
         "pattern": obj.pattern,
         "price": obj.price_inr,
         "image_file": f"images/{obj.sku}.jpg",
-        "final_image": image_name,
-        "image_url": _image_url(image_name),
+        "final_image": obj.image_filename or "1767861041_e1.jpeg",
         "image_index": obj.image_index if obj.image_index is not None else fallback_idx % 20,
         "last_month_sales": obj.last_month_sales or 0,
         "avg_monthly_sales": obj.avg_monthly_sales or 0.0,
