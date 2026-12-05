@@ -80,7 +80,7 @@
             <div class="card card-custom p-3">
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
-                        <small class="text-muted text-uppercase fw-semibold">Total Projected Units</small>
+                        <small class="text-muted text-uppercase fw-semibold">Total forecasting Projected Units</small>
                         <h2 class="fw-bold text-dark mt-1 mb-0">{{ total_units }}</h2>
                         <small class="text-muted">Aggregated Demand</small>
                     </div>
@@ -109,11 +109,9 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
                         <small class="text-muted text-uppercase fw-semibold">Top Performing SKU</small>
-                        <h5 class="fw-bold text-indigo mt-1 mb-0 text-truncate" style="max-width: 200px;">
+                        <h5 class="fw-bold text-indigo mt-1 mb-0 text-truncate" style="max-width: 500px;">
                             {{ top_sku.sku }} - {{ top_sku.name }}
                         </h5>
-                        <small class="text-primary fw-bold">{{ top_sku.forecasted_units }} units (₹{{
-                            top_sku.estimated_revenue_inr|floatformat:0 }})</small>
                     </div>
                     <div class="stat-card-icon bg-warning bg-opacity-10 text-warning">
                         <i class="fa-solid fa-crown"></i>
@@ -139,7 +137,7 @@
         </a>
         <a href="?category=baby"
             class="btn btn-sm rounded-pill px-3 {% if category_filter == 'baby' %}btn-dark{% else %}btn-outline-secondary{% endif %}">
-            Kids / Baby (1)
+            Kids / Baby {{kids_units}}
         </a>
     </div>
 
@@ -168,7 +166,7 @@
                         <td>
                             <!-- image of item -->
                             <img src="{% static 'images/' %}{{ item.final_image }}"
-                                
+                                onerror="this.src='https://placehold.co/100x100?text={{ item.sku }}'"
                                 alt="{{ item.name }}" class="garment-img-sm shadow-sm">
                         </td>
                         <td>
@@ -188,7 +186,7 @@
                         <!-- price -->
                         <td class="fw-semibold">₹{{ item.price }}</td>
                         <!-- last month unit -->
-                        <td class="text-muted">{{ item.last_month_qun }}</td>
+                        <td class="text-muted">{{ item.last_month_sales }}</td>
                         <td>
                             <!--forecasted unit  -->
                             <span class="fs-6 fw-bold text-primary">{{ item.forecasted_units }}</span>
@@ -198,9 +196,10 @@
                         <td class="fw-bold text-success">
                             ₹{{ item.estimated_revenue_inr|floatformat:0 }}
                         </td>
-                        <!-- growth -->
                         <td>
-                            {% if item.growth_pct >= 0 %}
+                            {% if item.baseline_estimated %}
+                            <span class="badge bg-light text-muted border">N/A</span>
+                            {% elif item.growth_pct >= 0 %}
                             <span class="text-success small fw-semibold">
                                 <i class="fa-solid fa-arrow-up"></i> +{{ item.growth_pct }}%
                             </span>
