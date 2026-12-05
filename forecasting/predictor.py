@@ -636,11 +636,8 @@ def classify_demand_from_growth(growth_pct: float):
       - 3.5 < growth_pct <= 6.5 -> Average
       - growth_pct > 6.5       -> High
     """
-    if growth_pct>0:
-        return(
-            "no growth"
-        )
-    elif growth_pct < 0:
+
+    if growth_pct < 0:
         return (
             "Low",
             "warning",
