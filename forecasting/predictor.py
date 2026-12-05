@@ -836,8 +836,7 @@ def predict_catalog_for_condition(location="Surat", festival_name="Wedding Seaso
         combined = dict(item)
         combined.update(res)
         results.append(combined)
-        combined.update(res)
-        results.append(combined)
+
 
     results.sort(key=lambda x: x["forecasted_units"], reverse=True)
 
