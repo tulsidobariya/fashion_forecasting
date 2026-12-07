@@ -1,0 +1,356 @@
+{% extends 'forecasting/base.html' %}
+{% load static %}
+
+{% block title %}Add User Design - FashionSales AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- Header & Action Bar -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="fa-solid fa-folder-plus text-primary me-2"></i>Add User Design & Sync with Excel</h2>
+            <p class="text-muted mb-0">
+                Register new fashion styles, fabrics, and patterns. Every new design is automatically appended to your <strong>Excel files</strong> and catalog.
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'forecasting:download_design_excel' %}" class="btn btn-outline-success rounded-pill px-3 shadow-sm">
+                <i class="fa-solid fa-file-excel me-1"></i> Download Excel (.xlsx)
+            </a>
+            <a href="{% url 'forecasting:sku_forecast' %}" class="btn btn-outline-primary rounded-pill px-3 shadow-sm">
+                <i class="fa-solid fa-shirt me-1"></i> SKU Forecaster
+            </a>
+        </div>
+    </div>
+
+    <!-- Excel Sync Status Strip -->
+    <div class="card card-custom p-3 mb-4 bg-light border">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-1 rounded-pill">
+                    <i class="fa-solid fa-arrows-rotate"></i> Excel Auto-Sync Active
+                </span>
+                <span class="text-muted">Targeting files:</span>
+                <code class="text-primary fw-semibold">D:\pro\design.xlsx</code> &bull;
+                <code class="text-primary fw-semibold">saree_kurta_dataset_2400_rows.xlsx [Design]</code>
+            </div>
+            <div>
+                <span class="text-muted">Catalog Volume:</span> <strong class="text-dark">{{ total_designs }} Designs</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Add Design Form Column -->
+        <div class="col-lg-7">
+            <div class="card card-custom p-4">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-pen-nib text-indigo me-2"></i>Garment Specifications</h5>
+
+                <form method="POST" enctype="multipart/form-data" id="addDesignForm">
+                    {% csrf_token %}
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold small">{{ form.sku.label }}</label>
+                            {{ form.sku }}
+                            <small class="text-muted">Next suggested: <strong>{{ next_sku }}</strong></small>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label fw-bold small">{{ form.name.label }} <span class="text-danger">*</span></label>
+                            {{ form.name }}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">{{ form.design_type.label }}</label>
+                            {{ form.design_type }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">{{ form.fabric.label }}</label>
+                            {{ form.fabric }}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">{{ form.color.label }}</label>
+                            {{ form.color }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">{{ form.pattern.label }}</label>
+                            {{ form.pattern }}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">{{ form.price_inr.label }} <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                {{ form.price_inr }}
+                            </div>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <div class="p-2 rounded-3 bg-light border small text-muted w-100">
+                                <i class="fa-solid fa-database text-primary me-1"></i>
+                                New designs don't need last month sales — forecast &amp; revenue are auto-estimated from attributes and saved to SQL.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">{{ form.image.label }}</label>
+                        {{ form.image }}
+                        <small class="text-muted">Upload an image of your garment (JPEG/PNG). A category thumbnail will be used if omitted.</small>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold small">{{ form.description.label }}</label>
+                        {{ form.description }}
+                    </div>
+
+                    <button type="submit" class="btn btn-gradient w-100 py-3 rounded-pill fw-bold fs-5 shadow">
+                        <i class="fa-solid fa-file-excel me-2"></i> Save Design & Add to Excel File
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Live Preview & Synchronization Details Column -->
+        <div class="col-lg-5">
+            <!-- Dynamic Garment Preview Card -->
+            <div class="card card-custom p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0 text-secondary"><i class="fa-solid fa-eye me-1"></i> Live Card Preview</h6>
+                    <span class="badge bg-primary bg-opacity-10 text-primary" id="previewSkuBadge">{{ next_sku }}</span>
+                </div>
+
+                <div class="text-center p-3 bg-light rounded-3 mb-3 border">
+                    <img id="liveImgPreview" 
+                         src="{% static 'images/1767861041_e1.jpeg' %}" 
+                         alt="Garment Preview" 
+                         class="rounded-3 shadow-sm mx-auto d-block" 
+                         style="width: 140px; height: 140px; object-fit: cover;">
+                    <div class="mt-2 text-muted small" id="liveImgNotice">Default category preview</div>
+                </div>
+
+                <h5 class="fw-bold mb-1" id="liveNamePreview">New Fashion Design</h5>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fs-4 fw-bold text-success" id="livePricePreview">₹3,499</span>
+                    <span class="badge bg-secondary bg-opacity-10 text-secondary" id="liveTypePreview">Saree</span>
+                </div>
+
+                <div class="p-3 bg-light rounded-3 small border mb-3">
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <span class="text-muted">Fabric:</span> <strong id="liveFabricPreview">Silk</strong>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted">Color:</span> <strong id="liveColorPreview">Red</strong>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted">Pattern:</span> <strong id="livePatternPreview">Zari</strong>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted">Baseline Mode:</span> <strong id="liveSalesPreview">Auto (by attributes)</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-success border-0 rounded-3 mb-0 small p-3">
+                    <i class="fa-solid fa-circle-check text-success me-1"></i>
+                    <strong>Instant Pipeline Integration:</strong> Once submitted, this design is immediately added to the Excel file and available in the <strong>SKU Predictor</strong> dropdown for demand forecasting.
+                </div>
+            </div>
+
+            <!-- Excel Target Files Information Card -->
+            <div class="card card-custom p-4 bg-white">
+                <h6 class="fw-bold mb-3"><i class="fa-solid fa-database text-primary me-2"></i>Automated Excel Destination Files</h6>
+                <div class="list-group list-group-flush small">
+                    <div class="list-group-item px-0 d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="fw-bold text-dark">D:\pro\design.xlsx</div>
+                            <span class="text-muted">Sheet1: SKU, Design Type, Fabric, Color, Pattern, Price</span>
+                        </div>
+                        <span class="badge bg-success bg-opacity-25 text-success">Active</span>
+                    </div>
+                    <div class="list-group-item px-0 d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="fw-bold text-dark">saree_kurta_dataset_2400_rows.xlsx</div>
+                            <span class="text-muted">Sheet 'Design': Integrated ML Training Table</span>
+                        </div>
+                        <span class="badge bg-success bg-opacity-25 text-success">Active</span>
+                    </div>
+                    <div class="list-group-item px-0 d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="fw-bold text-dark">designs_catalog.xlsx (Master Project Excel)</div>
+                            <span class="text-muted">Direct browser-downloadable master copy</span>
+                        </div>
+                        <span class="badge bg-info bg-opacity-25 text-info">Master</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Catalog Designs Table -->
+    <div class="card card-custom p-4 mt-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h5 class="fw-bold mb-1">Catalog Garment Designs in Database & Excel</h5>
+                <p class="text-muted small mb-0">Total of {{ total_designs }} registered designs ready for sales forecasting.</p>
+            </div>
+            <a href="{% url 'forecasting:download_design_excel' %}" class="btn btn-sm btn-outline-success rounded-pill px-3">
+                <i class="fa-solid fa-download me-1"></i> Download All (.xlsx)
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+                <thead class="table-light text-muted">
+                    <tr>
+                        <th style="width: 50px;">Photo</th>
+                        <th>SKU</th>
+                        <th>Design Name</th>
+                        <th>Category</th>
+                        <th>Fabric & Color</th>
+                        <th>Pattern</th>
+                        <th>Price</th>
+                        <th>Baseline Sales</th>
+                        <th>Latest Forecast &amp; Rev</th>
+                        <th>Demand</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in all_designs %}
+                    <tr>
+                        <td>
+                            <img src="{% static 'images/' %}{{ item.image_filename }}" 
+                                 onerror="this.src='https://placehold.co/80x80?text={{ item.sku }}'" 
+                                 alt="{{ item.name }}" class="garment-img-sm shadow-sm" style="width: 44px; height: 44px;">
+                        </td>
+                        <td><span class="badge bg-primary bg-opacity-10 text-primary fw-bold">{{ item.sku }}</span></td>
+                        <td><strong>{{ item.name }}</strong></td>
+                        <td><span class="badge bg-secondary bg-opacity-10 text-secondary">{{ item.design_type }}</span></td>
+                        <td>{{ item.fabric }} &bull; <span class="text-muted">{{ item.color }}</span></td>
+                        <td>{{ item.pattern }}</td>
+                        <td class="fw-semibold">₹{{ item.price_inr }}</td>
+                        <td class="text-muted">
+                            {% if item.last_month_sales > 0 %}
+                                {{ item.last_month_sales }} units
+                            {% else %}
+                                <span class="badge bg-info bg-opacity-10 text-info">New Design</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.latest_forecast_units > 0 %}
+                                <strong>{{ item.latest_forecast_units }} units</strong>
+                                <div class="text-success small">₹{{ item.latest_estimated_revenue|floatformat:0 }}</div>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.latest_demand_level %}
+                                <span class="badge bg-secondary bg-opacity-10 text-dark">{{ item.latest_demand_level }} ({{ item.latest_growth_pct }}%)</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'forecasting:sku_forecast' %}?sku={{ item.sku }}" class="btn btn-sm btn-gradient px-3 rounded-pill">
+                                <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Forecast
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const nameInput = document.querySelector("input[name='name']");
+        const skuInput = document.querySelector("input[name='sku']");
+        const priceInput = document.getElementById("priceInput");
+        const typeSelect = document.getElementById("designTypeSelect");
+        const fabricSelect = document.getElementById("fabricSelect");
+        const colorSelect = document.getElementById("colorSelect");
+        const patternSelect = document.getElementById("patternSelect");
+        const imageInput = document.getElementById("imageInput");
+
+        const liveName = document.getElementById("liveNamePreview");
+        const livePrice = document.getElementById("livePricePreview");
+        const liveType = document.getElementById("liveTypePreview");
+        const liveFabric = document.getElementById("liveFabricPreview");
+        const liveColor = document.getElementById("liveColorPreview");
+        const livePattern = document.getElementById("livePatternPreview");
+        const liveSales = document.getElementById("liveSalesPreview");
+        const liveImg = document.getElementById("liveImgPreview");
+        const liveNotice = document.getElementById("liveImgNotice");
+        const previewSkuBadge = document.getElementById("previewSkuBadge");
+
+        function updateLiveCard() {
+            if (nameInput.value.trim()) {
+                liveName.textContent = nameInput.value;
+            } else {
+                liveName.textContent = "New Fashion Design";
+            }
+
+            if (skuInput.value.trim()) {
+                previewSkuBadge.textContent = skuInput.value;
+            }
+
+            livePrice.textContent = "₹" + (priceInput.value || 0);
+            liveType.textContent = typeSelect.value;
+            liveFabric.textContent = fabricSelect.value;
+            liveColor.textContent = colorSelect.value;
+            livePattern.textContent = patternSelect.value;
+            if (liveSales) {
+                liveSales.textContent = "Auto (" + typeSelect.value + ", " + fabricSelect.value + ", " + colorSelect.value + ", " + patternSelect.value + ")";
+            }
+        }
+
+        nameInput.addEventListener("input", updateLiveCard);
+        skuInput.addEventListener("input", updateLiveCard);
+        priceInput.addEventListener("input", updateLiveCard);
+        typeSelect.addEventListener("change", function() {
+            updateLiveCard();
+            if (!imageInput.files.length) {
+                if (typeSelect.value === "Saree") {
+                    liveImg.src = "{% static 'images/1767861041_e1.jpeg' %}";
+                } else if (typeSelect.value === "Kurta") {
+                    liveImg.src = "{% static 'images/Kurta.jpeg' %}";
+                } else {
+                    liveImg.src = "{% static 'images/k.jpeg' %}";
+                }
+            }
+        });
+        fabricSelect.addEventListener("change", updateLiveCard);
+        colorSelect.addEventListener("change", updateLiveCard);
+        patternSelect.addEventListener("change", updateLiveCard);
+
+        // Image file preview
+        imageInput.addEventListener("change", function() {
+            if (imageInput.files && imageInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    liveImg.src = e.target.result;
+                    if (liveNotice) liveNotice.textContent = "Uploaded photo preview";
+                };
+                reader.readAsDataURL(imageInput.files[0]);
+            }
+        });
+
+        updateLiveCard();
+    });
+</script>
+{% endblock %}
