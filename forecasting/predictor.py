@@ -696,10 +696,14 @@ def get_model():
     json_path = ML_MODELS_DIR / "fashionsales.json"
     h5_path = ML_MODELS_DIR / "fashionsales.h5"
 
-    if not json_path.exists() or not h5_path.exists():
-        # Fallback to source directory d:\pro
-        json_path = Path("D:/pro/fashionsales.json")
-        h5_path = Path("D:/pro/fashionsales.h5")
+    missing = [str(p) for p in (json_path, h5_path) if not p.exists()]
+    if missing:
+        # No machine-specific fallback (it used to point at D:/pro, which only exists on one PC).
+        msg = ("Keras model files not found: " + ", ".join(missing) +
+               ". Commit forecasting/ml_models/fashionsales.json and fashionsales.h5 to the repo "
+               "(check .gitignore) and redeploy.")
+        logger.error(msg)
+        raise RuntimeError(msg)
 
     try:
         import keras
